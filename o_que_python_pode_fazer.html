@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O que Python pode fazer?</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #13161d;
+    --surface2: #1a1e28;
+    --accent: #F97316;
+    --accent-dim: rgba(249,115,22,0.1);
+    --green: #22c55e;
+    --blue: #3b82f6;
+    --purple: #a855f7;
+    --cyan: #06b6d4;
+    --pink: #ec4899;
+    --yellow: #eab308;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --text-dim: #7c8698;
+    --border: #252a38;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    height: 800px;
+    background: radial-gradient(circle, rgba(249,115,22,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent-dim);
+    border: 1px solid rgba(249,115,22,0.2);
+    padding: 8px 20px;
+    border-radius: 30px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    animation: fadeDown 0.6s ease;
+  }
+
+  .python-icon {
+    width: 18px;
+    height: 18px;
+    background: linear-gradient(135deg, #3776ab, #ffd43b);
+    border-radius: 4px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    animation: fadeDown 0.6s ease 0.1s both;
+  }
+
+  .hero h1 .gradient {
+    background: linear-gradient(135deg, var(--accent) 0%, #fbbf24 50%, var(--green) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    color: var(--text-dim);
+    max-width: 600px;
+    font-weight: 300;
+    line-height: 1.6;
+    animation: fadeDown 0.6s ease 0.2s both;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 40px;
+    margin-top: 40px;
+    animation: fadeDown 0.6s ease 0.3s both;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-number {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-dim);
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    animation: bounce 2s infinite;
+  }
+
+  .scroll-arrow {
+    width: 20px;
+    height: 20px;
+    border-right: 2px solid var(--text-dim);
+    border-bottom: 2px solid var(--text-dim);
+    transform: rotate(45deg);
+  }
+
+  /* ── CATEGORIES ── */
+  .categories {
+    padding: 60px 24px 80px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+  }
+
+  .cat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s;
+    cursor: default;
+  }
+
+  .cat-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255,255,255,0.1);
+  }
+
+  .cat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+
+  .cat-card[data-color="orange"]::before { background: var(--accent); }
+  .cat-card[data-color="blue"]::before { background: var(--blue); }
+  .cat-card[data-color="green"]::before { background: var(--green); }
+  .cat-card[data-color="purple"]::before { background: var(--purple); }
+  .cat-card[data-color="cyan"]::before { background: var(--cyan); }
+  .cat-card[data-color="pink"]::before { background: var(--pink); }
+  .cat-card[data-color="yellow"]::before { background: var(--yellow); }
+  .cat-card[data-color="red"]::before { background: var(--red); }
+
+  .cat-icon {
+    font-size: 2rem;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .cat-card h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .cat-card .desc {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+
+  .examples {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .example-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    line-height: 1.4;
+  }
+
+  .example-item .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .cat-card[data-color="orange"] .dot { background: var(--accent); }
+  .cat-card[data-color="blue"] .dot { background: var(--blue); }
+  .cat-card[data-color="green"] .dot { background: var(--green); }
+  .cat-card[data-color="purple"] .dot { background: var(--purple); }
+  .cat-card[data-color="cyan"] .dot { background: var(--cyan); }
+  .cat-card[data-color="pink"] .dot { background: var(--pink); }
+  .cat-card[data-color="yellow"] .dot { background: var(--yellow); }
+  .cat-card[data-color="red"] .dot { background: var(--red); }
+
+  .libs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+
+  .lib-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    padding: 3px 10px;
+    border-radius: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+
+  /* ── CODE SHOWCASE ── */
+  .showcase {
+    padding: 40px 24px 80px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .showcase-title {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .showcase-title h2 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .showcase-title p {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+  }
+
+  .code-examples {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+  }
+
+  .code-ex {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .code-ex-header {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+  }
+
+  .code-ex-header .dots {
+    display: flex;
+    gap: 5px;
+  }
+
+  .code-ex-header .dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .code-ex-header .dots span:nth-child(1) { background: #ef4444; }
+  .code-ex-header .dots span:nth-child(2) { background: #eab308; }
+  .code-ex-header .dots span:nth-child(3) { background: #22c55e; }
+
+  .code-ex-header .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+  }
+
+  .code-ex pre {
+    padding: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    line-height: 1.8;
+    color: #c9d1d9;
+    overflow-x: auto;
+  }
+
+  .code-ex pre .kw { color: #ff7b72; }
+  .code-ex pre .fn { color: #d2a8ff; }
+  .code-ex pre .str { color: #a5d6ff; }
+  .code-ex pre .cm { color: #8b949e; font-style: italic; }
+  .code-ex pre .num { color: #79c0ff; }
+  .code-ex pre .cls { color: #ffa657; }
+  .code-ex pre .op { color: #ff7b72; }
+
+  .code-ex-footer {
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ── COMPANIES SECTION ── */
+  .companies {
+    padding: 40px 24px 60px;
+    text-align: center;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .companies h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .companies p {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    margin-bottom: 30px;
+  }
+
+  .company-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .company-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+    transition: transform 0.2s;
+  }
+
+  .company-chip:hover { transform: scale(1.05); }
+
+  /* ── CTA / FOOTER ── */
+  .cta {
+    padding: 60px 24px;
+    text-align: center;
+    position: relative;
+  }
+
+  .cta::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(249,115,22,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .cta h2 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+
+  .cta h2 .gradient {
+    background: linear-gradient(135deg, var(--accent), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .cta p {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    max-width: 500px;
+    margin: 0 auto 30px;
+    line-height: 1.6;
+  }
+
+  .cta-code {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 14px 30px;
+    border-radius: 12px;
+    color: var(--green);
+    letter-spacing: 0.5px;
+  }
+
+  .cta-code .kw { color: #ff7b72; }
+  .cta-code .str { color: #a5d6ff; }
+  .cta-code .fn { color: #d2a8ff; }
+
+  .footer {
+    text-align: center;
+    padding: 30px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 0.75rem;
+  }
+
+  .footer .prof {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(8px); }
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 600px) {
+    .hero-stats { gap: 24px; }
+    .stat-number { font-size: 1.5rem; }
+    .cat-grid { grid-template-columns: 1fr; }
+    .code-examples { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <div class="hero-badge">
+    <div class="python-icon"></div>
+    Programacao com Python
+  </div>
+  <h1>O que um codigo<br>em <span class="gradient">Python</span> pode fazer?</h1>
+  <p>Python e uma das linguagens mais versateis do mundo. De automacoes simples a inteligencia artificial — veja tudo que e possivel construir.</p>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-number">#1</div>
+      <div class="stat-label">Linguagem mais popular</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">400k+</div>
+      <div class="stat-label">Bibliotecas disponiveis</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">51%</div>
+      <div class="stat-label">Devs usam Python</div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    Role para baixo
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- ══ CATEGORIAS ══ -->
+<section class="categories">
+  <div class="cat-grid">
+
+    <div class="cat-card fade-in" data-color="blue">
+      <span class="cat-icon">🌐</span>
+      <h3>Desenvolvimento Web</h3>
+      <p class="desc">Criar sites, APIs, sistemas completos com backend e frontend.</p>
+      <div class="examples">
+        <div class="example-item"><span class="dot"></span>Sites e blogs dinamicos</div>
+        <div class="example-item"><span class="dot"></span>Lojas virtuais (e-commerce)</div>
+        <div class="example-item"><span class="dot"></span>APIs REST para apps mobile</div>
+        <div class="example-item"><span class="dot"></span>Paineis administrativos</div>
+      </div>
+      <div class="libs">
+        <span class="lib-tag">Django</span>
+        <span class="lib-tag">Flask</span>
+        <span class="lib-tag">FastAPI</span>
+      </div>
+    </div>
+
+    <div class="cat-card fade-in" data-color="purple">
+      <span class="cat-icon">🤖</span>
+      <h3>Inteligencia Artificial</h3>
+      <p class="desc">Machine learning, deep learning, chatbots e modelos de IA.</p>
+      <div class="examples">
+        <div class="example-item"><span class="dot"></span>Reconhecimento de imagem e voz</div>
+        <div class="example-item"><span class="dot"></span>Chatbots inteligentes</div>
+        <div class="example-item"><span class="dot"></span>Previsao de vendas e demanda</div>
+        <div class="example-item"><span class="dot"></span>Carros autonomos e robotica</div>
+      </div>
+      <div class="libs">
+        <span class="lib-tag">TensorFlow</span>
+        <span class="lib-tag">PyTorch</span>
+        <span class="lib-tag">scikit-learn</span>
+      </div>
+    </div>
+
+    <div class="cat-card fade-in" data-color="green">
+      <span class="cat-icon">📊</span>
+      <h3>Analise de Dados</h3>
+      <p class="desc">Tratar, analisar e visualizar grandes volumes de dados.</p>
+      <div class="examples">
+        <div class="example-item"><span class="dot"></span>Dashboards e graficos interativos</div>
+        <div class="example-item"><span class="dot"></span>Analise de planilhas e CSVs</div>
+        <div class="example-item"><span class="dot"></span>Relatorios automatizados</div>
+        <div class="example-item"><span class="dot"></span>Limpeza e transformacao de dados</div>
+      </div>
+      <div class="libs">
+        <span class="lib-tag">Pandas</span>
+        <span class="lib-tag">NumPy</span>
+        <span class="lib-tag">Matplotlib</span>
+        <span class="lib-tag">Plotly</span>
+      </div>
+    </div>
+
+    <div class="cat-card fade-in" data-color="orange">
+      <span class="cat-icon">⚙️</span>
+      <h3>Automacao</h3>
+      <p class="desc">Automatizar tarefas repetitivas e economizar horas de trabalho.</p>
+      <div class="examples">
+        <div class="example-item"><span class="dot"></span>Bots de WhatsApp e Telegram</div>
+        <div class="example-item"><span class="dot"></span>Web scraping (coleta de dados)</div>
+        <div class="example-item"><span class="dot"></span>Envio de emails automaticos</div>
+        <div class="example-item"><span class="dot"></span>Renomear/organizar arquivos em massa</div>
+      </div>
+      <div class="libs">
+        <span class="lib-tag">Selenium</span>
+        <span class="lib-tag">BeautifulSoup</span>
+        <span class="lib-tag">pyautogui</span>
+      </div>
+    </div>
+
+    <div class="cat-card fade-in" data-color="cyan">
+      <span class="cat-icon">🎮</span>
+      <h3>Jogos</h3>
+      <p class="desc">Criar jogos 2D, engines, simulacoes e experiencias interativas.</p>
+      <div class="examples">
+        <div class="example-item"><span class="dot"></span>Jogos 2D (plataforma, RPG, puzzle)</div>
+        <div class="example-item"><span class="dot"></span>Jogos de texto e aventura</div>
+        <div class="example-item"><span class="dot"></span>Simulacoes fisicas</div>
+        <div class="example-item"><span class="dot"></span>Prototipos rapidos de game design</div>
+      </div>
+      <div class="libs">
+        <span class="lib-tag">Pygame</span>
+        <span class="lib-tag">Arcade</span>
+        <span class="lib-tag">Ren'Py</span>
+      </div>
+    </div>
+
+    <div class="cat-card fade-in" data-color="pink">
+      <span class="cat-icon">📱</span>
+      <h3>Apps Desktop e Mobile</h3>
+      <p class="desc">Interfaces graficas para computador e aplicativos multiplataforma.</p>
+      <div class="examples">
+        <div class="example-item"><span class="dot"></span>Apps com interface grafica (GUI)</div>
+        <div class="example-item"><span class="dot"></span>Ferramentas de produtividade</div>
+        <div class="example-item"><span class="dot"></span>Apps mobile com Kivy</div>
+        <div class="example-item"><span class="dot"></span>Calculadoras, editores, gerenciadores</div>
+      </div>
+      <div class="libs">
+        <span class="lib-tag">Tkinter</span>
+        <span class="lib-tag">PyQt</span>
+        <span class="lib-tag">Kivy</span>
+        <span class="lib-tag">Flet</span>
+      </div>
+    </div>
+
+    <div class="cat-card fade-in" data-color="yellow">
+      <span class="cat-icon">🔒</span>
+      <h3>Seguranca e Redes</h3>
+      <p class="desc">Ciberseguranca, testes de penetracao e ferramentas de rede.</p>
+      <div class="examples">
+        <div class="example-item"><span class="dot"></span>Scanners de vulnerabilidades</div>
+        <div class="example-item"><span class="dot"></span>Analise de trafego de rede</div>
+        <div class="example-item"><span class="dot"></span>Criptografia de dados</div>
+        <div class="example-item"><span class="dot"></span>Automacao de testes de seguranca</div>
+      </div>
+      <div class="libs">
+        <span class="lib-tag">Scapy</span>
+        <span class="lib-tag">Nmap</span>
+        <span class="lib-tag">Cryptography</span>
+      </div>
+    </div>
+
+    <div class="cat-card fade-in" data-color="red">
+      <span class="cat-icon">🔬</span>
+      <h3>Ciencia e Pesquisa</h3>
+      <p class="desc">Computacao cientifica, simulacoes e pesquisa academica.</p>
+      <div class="examples">
+        <div class="example-item"><span class="dot"></span>Simulacoes matematicas e fisicas</div>
+        <div class="example-item"><span class="dot"></span>Bioinformatica e genomica</div>
+        <div class="example-item"><span class="dot"></span>Processamento de imagens medicas</div>
+        <div class="example-item"><span class="dot"></span>Modelagem climatica</div>
+      </div>
+      <div class="libs">
+        <span class="lib-tag">SciPy</span>
+        <span class="lib-tag">SymPy</span>
+        <span class="lib-tag">OpenCV</span>
+        <span class="lib-tag">Biopython</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ CODE EXAMPLES ══ -->
+<section class="showcase">
+  <div class="showcase-title fade-in">
+    <h2>Veja na pratica</h2>
+    <p>Exemplos reais de codigo Python — simples e poderosos</p>
+  </div>
+
+  <div class="code-examples">
+
+    <div class="code-ex fade-in">
+      <div class="code-ex-header">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <span class="label">automacao.py</span>
+      </div>
+<pre><span class="cm"># Renomear 500 fotos de uma vez</span>
+<span class="kw">import</span> os
+
+pasta = <span class="str">"fotos/viagem"</span>
+<span class="kw">for</span> i, arquivo <span class="kw">in</span> <span class="fn">enumerate</span>(os.<span class="fn">listdir</span>(pasta)):
+    novo = <span class="str">f"foto_{i+1:03d}.jpg"</span>
+    os.<span class="fn">rename</span>(
+        os.path.<span class="fn">join</span>(pasta, arquivo),
+        os.path.<span class="fn">join</span>(pasta, novo)
+    )
+<span class="fn">print</span>(<span class="str">"500 fotos renomeadas!"</span>)</pre>
+      <div class="code-ex-footer">⚡ Economiza horas de trabalho manual</div>
+    </div>
+
+    <div class="code-ex fade-in">
+      <div class="code-ex-header">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <span class="label">dados.py</span>
+      </div>
+<pre><span class="cm"># Analisar vendas de uma planilha</span>
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.<span class="fn">read_excel</span>(<span class="str">"vendas.xlsx"</span>)
+total = df[<span class="str">"valor"</span>].<span class="fn">sum</span>()
+media = df[<span class="str">"valor"</span>].<span class="fn">mean</span>()
+melhor = df.<span class="fn">nlargest</span>(<span class="num">1</span>, <span class="str">"valor"</span>)
+
+<span class="fn">print</span>(<span class="str">f"Total: R${total:,.2f}"</span>)
+<span class="fn">print</span>(<span class="str">f"Media: R${media:,.2f}"</span>)
+<span class="fn">print</span>(<span class="str">f"Melhor venda: {melhor}"</span>)</pre>
+      <div class="code-ex-footer">📊 3 linhas = relatorio completo</div>
+    </div>
+
+    <div class="code-ex fade-in">
+      <div class="code-ex-header">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <span class="label">bot.py</span>
+      </div>
+<pre><span class="cm"># Bot de Telegram que responde</span>
+<span class="kw">from</span> telegram.ext <span class="kw">import</span> Updater
+
+<span class="kw">def</span> <span class="fn">ola</span>(update, context):
+    nome = update.message.from_user.first_name
+    update.message.<span class="fn">reply_text</span>(
+        <span class="str">f"Fala, {nome}! Sou um bot "</span>
+        <span class="str">f"feito com Python! 🐍"</span>
+    )
+
+bot = <span class="cls">Updater</span>(<span class="str">"SEU_TOKEN"</span>)
+bot.dispatcher.<span class="fn">add_handler</span>(...)
+bot.<span class="fn">start_polling</span>()</pre>
+      <div class="code-ex-footer">🤖 Seu proprio bot em minutos</div>
+    </div>
+
+    <div class="code-ex fade-in">
+      <div class="code-ex-header">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <span class="label">ia.py</span>
+      </div>
+<pre><span class="cm"># Prever se um email e spam</span>
+<span class="kw">from</span> sklearn.naive_bayes <span class="kw">import</span> <span class="cls">MultinomialNB</span>
+
+modelo = <span class="cls">MultinomialNB</span>()
+modelo.<span class="fn">fit</span>(emails_treino, labels)
+
+novo_email = <span class="str">"Ganhe dinheiro facil!"</span>
+resultado = modelo.<span class="fn">predict</span>([novo_email])
+
+<span class="kw">if</span> resultado == <span class="num">1</span>:
+    <span class="fn">print</span>(<span class="str">"SPAM detectado! 🚫"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"Email legitimo ✅"</span>)</pre>
+      <div class="code-ex-footer">🧠 IA classificando em 4 linhas</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ COMPANIES ══ -->
+<section class="companies fade-in">
+  <h2>Quem usa Python?</h2>
+  <p>As maiores empresas do mundo confiam em Python</p>
+  <div class="company-grid">
+    <div class="company-chip">Google</div>
+    <div class="company-chip">Netflix</div>
+    <div class="company-chip">Instagram</div>
+    <div class="company-chip">Spotify</div>
+    <div class="company-chip">NASA</div>
+    <div class="company-chip">Tesla</div>
+    <div class="company-chip">Uber</div>
+    <div class="company-chip">Dropbox</div>
+    <div class="company-chip">Reddit</div>
+    <div class="company-chip">Pinterest</div>
+    <div class="company-chip">Mercado Livre</div>
+    <div class="company-chip">Nubank</div>
+  </div>
+</section>
+
+<!-- ══ CTA ══ -->
+<section class="cta fade-in">
+  <h2>Pronto para <span class="gradient">comecar</span>?</h2>
+  <p>Tudo que voce precisa e uma ideia e algumas linhas de codigo. Python transforma ideias em realidade.</p>
+  <div class="cta-code">
+    <span class="fn">print</span>(<span class="str">"Bora codar!"</span>) <span class="cm"># 🐍</span>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<div class="footer">
+  <p class="prof">Prof. Maicon Kirsten</p>
+  <p style="margin-top: 4px;">Material de apoio — Programacao com Python</p>
+</div>
+
+<script>
+  // Scroll fade-in animation
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
